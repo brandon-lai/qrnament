@@ -1,0 +1,776 @@
+/* Qrnament. Tokens first; nothing after :root uses a literal colour or font family. See DESIGN.md. */
+@import "@fontsource/jersey-15-charted/latin-400.css";
+@import "@fontsource-variable/jost/wght.css";
+
+:root {
+  color-scheme: light;
+
+  /* Primitives, from scripts/palette.mjs (culori, OKLCH, one hue per ramp). */
+  --linen-50: oklch(0.975 0.006 150);
+  --linen-100: oklch(0.948 0.008 150);
+  --linen-200: oklch(0.912 0.008 150);
+  --linen-300: oklch(0.86 0.016 150);
+  --linen-500: oklch(0.6 0.016 150);
+  --linen-600: oklch(0.5 0.016 150);
+  --linen-900: oklch(0.275 0.016 150);
+  --pine-50: oklch(0.975 0.006 165);
+  --pine-100: oklch(0.948 0.019 165);
+  --pine-600: oklch(0.5 0.078 165);
+  --pine-700: oklch(0.42 0.064 165);
+  --pine-800: oklch(0.345 0.048 165);
+  --pine-950: oklch(0.215 0.025 165);
+  --cranberry-100: oklch(0.948 0.006 18);
+  --cranberry-500: oklch(0.6 0.173 18);
+  --cranberry-700: oklch(0.42 0.121 18);
+  --cranberry-800: oklch(0.345 0.091 18);
+  --amber-100: oklch(0.948 0.01 75);
+  --amber-800: oklch(0.345 0.048 75);
+  /* The tree's own paper (src/core/palette.ts PALETTE.paper). */
+  --cream-100: oklch(0.95 0.016 86.4);
+
+  /* Roles. Components use only these. */
+  --color-bg: var(--linen-50);
+  --color-well: var(--linen-100);
+  --color-surface-hover: var(--linen-200);
+  --color-border: var(--linen-300);
+  --color-input-edge: var(--linen-600);
+  --color-text: var(--linen-900);
+  --color-text-strong: var(--pine-950);
+  --color-text-muted: var(--linen-600);
+  --color-accent: var(--pine-700);
+  --color-accent-hover: var(--pine-800);
+  --color-accent-ink: var(--pine-50);
+  --color-disabled-fill: var(--linen-50);
+  --color-disabled-ink: var(--linen-500);
+  --color-focus: var(--pine-600);
+  --color-switch-off: var(--linen-500);
+  --color-selected-tint: var(--pine-100);
+  --color-on-selected-tint: var(--pine-800);
+  --color-error: var(--cranberry-700);
+  --color-error-tint: var(--cranberry-100);
+  --color-on-error-tint: var(--cranberry-800);
+  --color-warning-tint: var(--amber-100);
+  --color-on-warning-tint: var(--amber-800);
+  --color-meter-track: var(--linen-200);
+  --color-meter-pass: var(--pine-600);
+  --color-meter-fail: var(--cranberry-500);
+  --color-tree-paper: var(--cream-100);
+  --color-selection: var(--pine-100);
+  --shadow-frame:
+    0 0 0 1px oklch(0.275 0.035 165 / 0.08), 0 1px 2px -1px oklch(0.275 0.035 165 / 0.1),
+    0 18px 40px -18px oklch(0.275 0.035 165 / 0.28);
+
+  --font-display: "Jersey 15 Charted", ui-monospace, monospace;
+  --font-body: "Jost Variable", ui-sans-serif, system-ui, sans-serif;
+  --text-display: clamp(64px, 7.4vw, 88px);
+  --text-headline: 24px;
+  --text-lede: 20px;
+  --text-body: 17px;
+  --text-label: 15px;
+  --text-small: 14px;
+  --text-404: 160px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --space-7: 64px;
+  --space-8: 96px;
+  --space-9: 144px;
+  --page-pad: clamp(var(--space-4), 4vw, var(--space-6));
+  --gutter: clamp(var(--space-6), 5vw, var(--space-8));
+  --switch-width: 40px;
+
+  --radius-control: 10px;
+  --radius-frame: 22px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-press: 150ms;
+  --dur-hover: 150ms;
+  --dur-enter: 300ms;
+  --dur-exit: 150ms;
+  --dur-draw: 500ms;
+  /* The busy spinner: a loop, so linear and slower than UI motion. */
+  --dur-spin: 800ms;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html,
+  body {
+    overflow-x: clip;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scrollbar-color: var(--color-border) var(--color-bg);
+    accent-color: var(--color-accent);
+  }
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.55;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-selection);
+    color: var(--color-text-strong);
+  }
+  a {
+    color: var(--color-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  a:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Layout: one column on phones; on wide screens the tree takes the right and stays in view. */
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: max(var(--page-pad), env(safe-area-inset-top)) max(var(--page-pad), env(safe-area-inset-right))
+    max(var(--page-pad), env(safe-area-inset-bottom)) max(var(--page-pad), env(safe-area-inset-left));
+}
+.masthead,
+.maker,
+.status,
+.actions,
+.how {
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .app {
+    grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+    grid-template-areas:
+      "masthead preview"
+      "maker preview"
+      "status preview"
+      "actions preview"
+      "how preview";
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: var(--gutter);
+    row-gap: var(--space-5);
+    align-items: start;
+    min-height: 100dvh;
+  }
+  .masthead {
+    grid-area: masthead;
+    padding-top: var(--space-5);
+  }
+  .maker {
+    grid-area: maker;
+  }
+  .status {
+    grid-area: status;
+  }
+  .actions {
+    grid-area: actions;
+  }
+  .how {
+    grid-area: how;
+  }
+  .preview {
+    grid-area: preview;
+    position: sticky;
+    top: var(--page-pad);
+  }
+}
+
+/* Masthead */
+.wordmark {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-display);
+  line-height: 0.9;
+  color: var(--color-text-strong);
+  text-wrap: balance;
+}
+.lede {
+  margin-top: var(--space-3);
+  font-size: var(--text-lede);
+  line-height: 1.4;
+  max-width: 28ch;
+  text-wrap: balance;
+}
+
+/* The form */
+.maker {
+  display: grid;
+  gap: var(--space-2);
+}
+.label {
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+.field-row {
+  display: flex;
+  gap: var(--space-2);
+}
+.field {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-input-edge);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  font-size: var(--text-body);
+  caret-color: var(--color-accent);
+}
+.field::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+.field:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -1px;
+}
+.field[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+.field-error {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  color: var(--color-error);
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.field-error svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+  stroke-width: 2.6;
+}
+.field-error:empty {
+  display: none;
+}
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+@media (max-width: 479px) {
+  .field-row {
+    flex-direction: column;
+  }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, color, scale, opacity;
+  transition-duration: var(--dur-press);
+  transition-timing-function: ease-out;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+/* Disabled (only while a tree is being tested): its own fill, ink, edge and cursor. */
+.btn:disabled {
+  background: var(--color-disabled-fill);
+  color: var(--color-disabled-ink);
+  border-color: var(--color-border);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn:not(:disabled):not([aria-disabled="true"]):active {
+    scale: 0.96;
+  }
+}
+.btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke-width: 2.33;
+}
+.btn:has(> svg:first-child) {
+  padding-inline-start: 14px;
+}
+.btn-primary {
+  min-height: 48px;
+  padding: 0 20px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.btn-quiet {
+  background: var(--color-well);
+  color: var(--color-text);
+}
+@media (hover: hover) {
+  .btn-primary:not([aria-disabled="true"]):hover {
+    background: var(--color-accent-hover);
+  }
+  .btn-quiet:not(:disabled):hover {
+    background: var(--color-surface-hover);
+  }
+}
+
+/* The generate button's busy state: a spinner and a label that says what's happening. */
+.btn-spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+}
+.btn[aria-busy="true"] .btn-spinner {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn[aria-busy="true"] .btn-spinner {
+    animation: spin var(--dur-spin) linear infinite;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Status: progress, the passed badge, the meter and notices. */
+.status-body {
+  display: grid;
+  gap: var(--space-3);
+}
+.status-body:empty {
+  display: none;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  min-height: 32px;
+  /* 2px less on the icon side (better-ui's optical alignment). */
+  padding: var(--space-1) var(--space-3) var(--space-1) calc(var(--space-3) - 2px);
+  border-radius: var(--radius-control);
+  background: var(--color-selected-tint);
+  color: var(--color-on-selected-tint);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.badge svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.6;
+}
+.status-line {
+  font-size: var(--text-small);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.notice {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+.notice svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 1px;
+  stroke-width: 2.33;
+}
+.notice-warning {
+  background: var(--color-warning-tint);
+  color: var(--color-on-warning-tint);
+}
+.notice-error {
+  background: var(--color-error-tint);
+  color: var(--color-on-error-tint);
+}
+
+.meter {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+.meter-head,
+.meter-ends {
+  display: flex;
+  justify-content: space-between;
+}
+.meter-head span:first-child {
+  font-weight: 500;
+}
+.meter-ends {
+  color: var(--color-text-muted);
+}
+.meter-track {
+  position: relative;
+  height: 6px;
+  margin-block: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-meter-track);
+}
+.meter-tick {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  translate: -50% -50%;
+  border-radius: 1px;
+}
+.meter-tick.fail {
+  height: 10px;
+  background: var(--color-meter-fail);
+}
+.meter-tick.pass {
+  height: 18px;
+  background: var(--color-meter-pass);
+}
+.meter-marker {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  translate: -50% -50%;
+  border: 3px solid var(--color-bg);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+/* The preview: the tree on its own paper, sized to fit the screen whatever the link's length. */
+.preview {
+  margin: 0;
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+}
+.frame {
+  --ar: 0.7;
+  position: relative;
+  aspect-ratio: var(--ar);
+  height: min(calc(100dvh - 2 * var(--page-pad) - 40px), calc(100cqi / var(--ar)));
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-frame);
+  background: var(--color-tree-paper);
+  box-shadow: var(--shadow-frame);
+}
+.tree {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity var(--dur-enter) ease-out;
+}
+.frame[data-busy] .tree {
+  opacity: 0.45;
+}
+.caption {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Reveal code: the code's outline draws itself over the tree, its corner baubles ringed. */
+.reveal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity var(--dur-exit) ease-out;
+}
+/* The overlay's content is drawn by the script, so only a scripted page hides it at rest. */
+.js .reveal:not(.on) {
+  opacity: 0;
+}
+.reveal.on {
+  opacity: 1;
+  transition-duration: var(--dur-enter);
+}
+.reveal-mask {
+  fill: var(--color-tree-paper);
+  fill-opacity: 0.66;
+}
+.reveal-under {
+  fill: none;
+  stroke: var(--color-bg);
+}
+.reveal-line {
+  fill: none;
+  stroke: var(--color-text-strong);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal .reveal-line {
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--dur-exit) ease-out;
+  }
+  .reveal.on .reveal-line {
+    stroke-dashoffset: 0;
+    transition-duration: var(--dur-draw);
+    transition-timing-function: var(--ease-out);
+  }
+}
+
+/* Actions */
+.actions {
+  display: grid;
+  gap: var(--space-4);
+}
+.actions[hidden] {
+  display: none;
+}
+.switches {
+  display: grid;
+}
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  justify-self: start;
+  min-height: 44px;
+  font-size: var(--text-label);
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.switch-track {
+  position: relative;
+  width: var(--switch-width);
+  height: 24px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-switch-off);
+  transition: background-color var(--dur-hover) ease-out;
+}
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .switch-track::after {
+    transition: translate var(--dur-press) ease-out;
+  }
+}
+.switch input:checked + .switch-track {
+  background: var(--color-accent);
+}
+.switch input:checked + .switch-track::after {
+  translate: 16px 0;
+}
+.switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.switch input:disabled {
+  cursor: not-allowed;
+}
+.switch:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* Lined up under the switch's label: the track's width plus the gap. */
+.switch-hint {
+  margin-top: calc(-1 * var(--space-2));
+  margin-inline-start: calc(var(--switch-width) + var(--space-3));
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* How it hides */
+.how {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-2);
+}
+.how summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-size: var(--text-label);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 4px;
+}
+.how summary::-webkit-details-marker {
+  display: none;
+}
+.how summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-inline: var(--space-1) 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: -45deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .how summary::before {
+    transition: rotate var(--dur-press) ease-out;
+  }
+}
+.how[open] summary::before {
+  rotate: 45deg;
+}
+.how summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.how-body {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-2) 0 var(--space-4);
+  font-size: var(--text-label);
+  line-height: 1.55;
+  max-width: 60ch;
+}
+.how-body strong {
+  font-weight: 600;
+}
+.credit {
+  color: var(--color-text-muted);
+}
+
+/* Not found */
+.lost {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: clamp(var(--space-7), 18vh, var(--space-9)) var(--page-pad) var(--space-7);
+}
+.lost-mark {
+  font-size: clamp(var(--space-8), 20vw, var(--text-404));
+}
+.lost-title {
+  margin: 0;
+  font-size: var(--text-headline);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--color-text-strong);
+}
+.lost-text {
+  color: var(--color-text-muted);
+}
+
+/* Copy → Copied: the two icons cross-fade (better-ui's icon swap). */
+.icon-swap {
+  position: relative;
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.icon-swap svg {
+  position: absolute;
+  inset: 0;
+  transition-property: opacity, scale, filter;
+  transition-duration: var(--dur-enter);
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+.icon-swap svg:last-child,
+[data-copied] .icon-swap svg:first-child {
+  opacity: 0;
+}
+[data-copied] .icon-swap svg:last-child {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .icon-swap svg:last-child,
+  [data-copied] .icon-swap svg:first-child {
+    scale: 0.25;
+    filter: blur(4px);
+  }
+  [data-copied] .icon-swap svg:last-child {
+    scale: 1;
+    filter: blur(0);
+  }
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Qrnament: hide a link in a Christmas tree</title>
+    <meta name="description" content="Paste a link and get a Christmas tree that phone cameras scan. The code is stitched into the branches, so people just see a tree." />
+    <meta name="theme-color" content="#f4f8f4" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://qrnament.vercel.app/" />
+    <meta property="og:title" content="Qrnament: hide a link in a Christmas tree" />
+    <meta property="og:description" content="Paste a link, get a Christmas tree phones can scan. The code hides in the branches." />
+    <meta property="og:image" content="https://qrnament.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A stitched Christmas tree with baubles and a gold star, beside the word Qrnament. The tree hides a working QR code." />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <main class="app" id="main">
+      <header class="masthead">
+        <h1 class="wordmark">Qrnament</h1>
+        <p class="lede">Hide a link in a Christmas tree that phones can scan.</p>
+      </header>
+
+      <form class="maker" id="maker" novalidate>
+        <label class="label" for="link">Your link</label>
+        <div class="field-row">
+          <input class="field" id="link" name="link" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="example.com/party" aria-describedby="link-error link-hint" />
+          <button class="btn btn-primary" id="generate" type="submit">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-label">Generate tree</span>
+          </button>
+        </div>
+        <p class="field-error" id="link-error"></p>
+        <p class="hint" id="link-hint">Your link never leaves this page: the tree is made and scan-tested in your browser.</p>
+      </form>
+
+      <figure class="preview" id="preview">
+        <div class="frame" id="frame">
+          <canvas class="tree" id="tree" role="img" aria-label="An empty tree chart, waiting for a link."></canvas>
+          <svg class="reveal" id="reveal" aria-hidden="true"></svg>
+        </div>
+        <figcaption class="caption" id="caption">Your tree will appear here.</figcaption>
+      </figure>
+
+      <section class="status" id="status" aria-label="Scan test">
+        <p class="visually-hidden" id="announce" role="status"></p>
+        <div class="status-body" id="status-body"></div>
+      </section>
+
+
+      <section class="actions" id="actions" aria-label="Your tree" hidden>
+        <div class="switches">
+          <label class="switch">
+            <input type="checkbox" role="switch" id="reveal-toggle" />
+            <span class="switch-track" aria-hidden="true"></span>
+            <span class="switch-text">Reveal code</span>
+          </label>
+          <label class="switch">
+            <input type="checkbox" role="switch" id="print-toggle" aria-describedby="print-hint" />
+            <span class="switch-track" aria-hidden="true"></span>
+            <span class="switch-text">Print mode</span>
+          </label>
+          <p class="hint switch-hint" id="print-hint">A little more contrast, since printers darken mid-tones.</p>
+        </div>
+        <div class="buttons">
+          <button class="btn btn-quiet" type="button" id="download-png"></button>
+          <button class="btn btn-quiet" type="button" id="download-svg"></button>
+          <button class="btn btn-quiet" type="button" id="copy"></button>
+          <button class="btn btn-quiet" type="button" id="regenerate"></button>
+        </div>
+      </section>
+
+      <details class="how">
+        <summary>How the code hides</summary>
+        <div class="how-body">
+          <p><strong>Only the centre counts.</strong> Each square of the code is stitched as a 3 × 3 block. A phone reads just the middle stitch; the other eight follow the branches, the garland and the snow.</p>
+          <p><strong>The whole tree is code-shaped.</strong> Every square outside the code is a decoy with a light centre. Scanners read that as the blank border a code needs, so there’s no visible gap around it.</p>
+          <p><strong>Three of the baubles are the code’s corners.</strong> Their rings keep the 1 : 1 : 3 : 1 : 1 stripes scanners look for. The other baubles get the stripes wrong on purpose.</p>
+          <p><strong>Every tree is tested before you see it.</strong> Two scanners, ZXing and jsQR, must read the exact link back through nine distortions: shrinking, blur, a 15° tilt, brightness shifts and JPEG compression. The page keeps the lowest contrast that passes all of them, so each tree is as hidden as its link allows.</p>
+          <p class="credit">After <cite>Halftone QR Codes</cite> by Chu, Chang, Lee and Mitra (SIGGRAPH Asia 2013). <a href="https://github.com/brandon-lai/qrnament">Source on GitHub</a>.</p>
+        </div>
+      </details>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
