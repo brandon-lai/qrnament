@@ -18,9 +18,9 @@ colors:
   selected-tint: "#e3f2eb"
   on-selected-tint: "#1f4133"
   error: "#822a33"
-  error-tint: "#f8f6f6"
+  error-tint: "#f2ecec"
   on-error-tint: "#602127"
-  warning-tint: "#f8f6f4"
+  warning-tint: "#f2ede7"
   on-warning-tint: "#48361b"
   focus: "#317158"
   tree-paper: "#f3eee3"
@@ -54,7 +54,6 @@ typography:
     lineHeight: 1.45
 rounded:
   control: 10px
-  field: 14px
   frame: 22px
 spacing:
   xs: 4px
@@ -182,8 +181,8 @@ Measured pairs (culori `wcagContrast`):
 | Muted text (linen-600) on the well (linen-100) | 5.12 |
 | Button label (pine-50) on primary (pine-700) | 7.63 |
 | Passed badge (pine-800) on its tint (pine-100) | 9.76 |
-| Error (cranberry-800) on its tint | 11.18 |
-| Warning (amber-800) on its tint | 10.71 |
+| Error (cranberry-800) on its tint (cranberry-100) | 10.31 |
+| Warning (amber-800) on its tint (amber-100) | 9.92 |
 | Focus ring (pine-600) on page | 5.39 (3:1 needed) |
 | Field edge (linen-600) on page | 5.55 (3:1 needed) |
 
@@ -203,22 +202,25 @@ freedom is the camouflage.
 
 ## Shape, depth and motion
 
-- Radii are concentric: the 14px field group holds 10px controls with 4px of padding; the
-  preview frame is a separate surface at 22px.
+- Radii: 10px on every control and notice (none of them nest); the preview frame is a separate
+  surface at 22px.
 - Depth is a shadow ring over a transparent border on the preview frame only. Everything else is
   flat on the paper.
 - Press: scale 0.96 over 150ms ease-out, motion-safe only, never when disabled.
 - **The one authored moment** is the stitching: when a tree passes, it is stitched into the empty
   chart row by row from the trunk up, each row filling left to right, over 720ms. Under reduced
   motion it cross-fades.
-- Generating shows the real search: the strengths being tried and the cases passing, not a
-  spinner.
+- Generating shows the real search: every strength tried appears as a tick on the contrast
+  meter as its result comes in. The Generate button carries a small spinner and "Testing…" for
+  the moment before the first results arrive; on a re-run the status area keeps its height, so
+  the buttons below it don't move.
 
 ## The signature
 
 **"Reveal code".** Toggle it and the hidden code's outline draws itself over the tree, with the
 three corner baubles ringed; toggle it off and it's a tree again. It's the trick and its proof in
-one control, which is why it ships (README, open questions).
+one control, which is why it ships (README, open questions). It sits directly under the tree,
+beside the caption that names the link the tree opens, not among the other actions.
 
 The `link-field-edge` and `link-field-focus` entries describe the field's 1px edge and its focus
 ring, which need 3:1 against the page (5.55 and 5.39); the linter checks every component as a

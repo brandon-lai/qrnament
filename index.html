@@ -40,13 +40,22 @@
         <p class="hint" id="link-hint">Your link never leaves this page: the tree is made and scan-tested in your browser.</p>
       </form>
 
-      <figure class="preview" id="preview">
-        <div class="frame" id="frame">
-          <canvas class="tree" id="tree" role="img" aria-label="An empty tree chart, waiting for a link."></canvas>
-          <svg class="reveal" id="reveal" aria-hidden="true"></svg>
+      <div class="preview" id="preview">
+        <div class="preview-stack" id="preview-stack">
+          <div class="frame" id="frame">
+            <canvas class="tree" id="tree" role="img" aria-label="An empty tree chart, waiting for a link."></canvas>
+            <svg class="reveal" id="reveal" aria-hidden="true"></svg>
+          </div>
+          <div class="preview-bar">
+            <p class="caption" id="caption">Your tree will appear here.</p>
+            <label class="switch" id="reveal-switch" hidden>
+              <input type="checkbox" role="switch" id="reveal-toggle" />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-text">Reveal code</span>
+            </label>
+          </div>
         </div>
-        <figcaption class="caption" id="caption">Your tree will appear here.</figcaption>
-      </figure>
+      </div>
 
       <section class="status" id="status" aria-label="Scan test">
         <p class="visually-hidden" id="announce" role="status"></p>
@@ -56,11 +65,6 @@
 
       <section class="actions" id="actions" aria-label="Your tree" hidden>
         <div class="switches">
-          <label class="switch">
-            <input type="checkbox" role="switch" id="reveal-toggle" />
-            <span class="switch-track" aria-hidden="true"></span>
-            <span class="switch-text">Reveal code</span>
-          </label>
           <label class="switch">
             <input type="checkbox" role="switch" id="print-toggle" aria-describedby="print-hint" />
             <span class="switch-track" aria-hidden="true"></span>

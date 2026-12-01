@@ -22,6 +22,8 @@ const statusBody = $<HTMLDivElement>("#status-body")
 const announcer = $<HTMLParagraphElement>("#announce")
 const canvas = $<HTMLCanvasElement>("#tree")
 const caption = $<HTMLElement>("#caption")
+const previewStack = $<HTMLElement>("#preview-stack")
+const revealSwitch = $<HTMLElement>("#reveal-switch")
 const actions = $<HTMLElement>("#actions")
 const revealToggle = $<HTMLInputElement>("#reveal-toggle")
 const printToggle = $<HTMLInputElement>("#print-toggle")
@@ -61,7 +63,10 @@ function announce(text: string): void {
 function showFieldError(text: string): void {
   fieldError.innerHTML = `${icon(CircleAlert)}<span>${esc(text)}</span>`
   input.setAttribute("aria-invalid", "true")
-  input.focus()
+  // Moving focus to the field reads the error (it's in aria-describedby); when focus is already
+  // there, as after pressing Enter, nothing would be read, so announce it.
+  if (document.activeElement === input) announce(text)
+  else input.focus()
 }
 
 function clearFieldError(): void {
@@ -100,6 +105,34 @@ function renderRunning(steps: TuneStep[]): void {
   placeMeter()
 }
 
+/** "https://example.com/party" → "example.com/party"; other schemes stay as they are. */
+const shown = (link: string) => link.replace(/^https:\/\//i, "")
+
+/**
+ * Under the tree: which link it opens, and how to try it. If the field has since been changed to
+ * another link, says the tree still opens the old one, so nobody downloads the wrong tree.
+ */
+function updateCaption(): void {
+  if (!result) return
+  const strong = (text: string) => {
+    const b = document.createElement("strong")
+    b.className = "caption-link"
+    b.textContent = text
+    return b
+  }
+  const typed = input.value.trim()
+  const checked = typed ? checkLink(typed) : null
+  const stale = !!checked && (!checked.ok || checked.link !== result.link)
+  if (stale) {
+    caption.replaceChildren("This tree still opens ", strong(shown(result.link)), ". Generate tree to use the new link.")
+    return
+  }
+  const howToTry = matchMedia("(pointer: coarse)").matches
+    ? "To try it, scan the tree from another phone, or print it."
+    : "Point your phone’s camera at the tree to try it."
+  caption.replaceChildren("Opens ", strong(shown(result.link)), `. ${howToTry}`)
+}
+
 function renderDone(r: Result, steps: TuneStep[]): void {
   const secs = (r.ms / 1000).toFixed(1)
   const cases = CASES.length + (r.print ? 1 : 0)
@@ -110,24 +143,33 @@ function renderDone(r: Result, steps: TuneStep[]): void {
     <p class="status-line">Both scanners read the exact link back through all ${cases} distortions${r.print ? ", printer ink spread included" : ""}. ${plural(steps.length, "version", "versions")} tested in ${secs}&nbsp;s; this is the least visible one that passed.</p>
     ${long ? `<div class="notice notice-warning">${icon(TriangleAlert)}<p>This link is long, so its code needs more, smaller squares and hides less well. A shorter link gives a better-hidden tree.</p></div>` : ""}`
   placeMeter()
+  statusBody.style.minHeight = ""
 }
 
 function renderFailed(text: string): void {
   statusBody.innerHTML = `<div class="notice notice-error">${icon(CircleAlert)}<p>${esc(text)}</p></div>`
+  statusBody.style.minHeight = ""
 }
 
+/**
+ * While a tree is being tested, its actions are unavailable but stay focusable (aria-disabled,
+ * not disabled), so a control that was just pressed keeps keyboard focus.
+ */
 function setRunning(on: boolean): void {
   running = on
   generateBtn.setAttribute("aria-busy", String(on))
-  if (on) generateBtn.setAttribute("aria-disabled", "true")
-  else generateBtn.removeAttribute("aria-disabled")
   generateLabel.textContent = on ? "Testing…" : "Generate tree"
-  for (const el of [revealToggle, printToggle, pngBtn, svgBtn, copyBtn, regenBtn]) el.disabled = on
+  for (const el of [generateBtn, revealToggle, printToggle, pngBtn, svgBtn, copyBtn, regenBtn]) {
+    if (on) el.setAttribute("aria-disabled", "true")
+    else el.removeAttribute("aria-disabled")
+  }
   preview.setBusy(on && !!result)
 }
 
 async function run(link: string, seed?: number): Promise<void> {
   if (running) return
+  // A re-run keeps the status area's height, so the buttons below it don't jump.
+  statusBody.style.minHeight = result ? `${statusBody.offsetHeight}px` : ""
   setRunning(true)
   const steps: TuneStep[] = []
   renderRunning(steps)
@@ -141,6 +183,7 @@ async function run(link: string, seed?: number): Promise<void> {
     if (!res.ok) {
       result = null
       actions.hidden = true
+      revealSwitch.hidden = true
       preview.showEmpty(layout(encode(link), 1))
       const text = "This link wouldn’t scan reliably, even at full contrast. Try a shorter link, or run it through a link shortener first."
       renderFailed(text)
@@ -151,12 +194,15 @@ async function run(link: string, seed?: number): Promise<void> {
     result = { ...res, lay }
     preview.show(lay, paramsAt(res.strength), res.code)
     canvas.setAttribute("aria-label", `A Christmas tree with a hidden code that opens ${link}`)
-    caption.textContent = "Point your phone’s camera at the tree to try it."
+    updateCaption()
     renderDone(result, steps)
     actions.hidden = false
-    // On a phone the tree may be below the fold: bring it into view.
-    const box = frameEl.getBoundingClientRect()
-    if (box.bottom > innerHeight || box.top < 0) frameEl.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+    revealSwitch.hidden = false
+    // In the one-column layout the tree can be below the fold: bring it, its caption and the
+    // start of the scan result into view (scroll-margin keeps the badge under it visible).
+    if (matchMedia("(max-width: 959px)").matches) {
+      previewStack.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
+    }
     announce(`Scan test passed. Your tree is ready.${res.code.version >= WARN_VERSION ? " The link is long, so the code hides less well." : ""}`)
   } catch (err) {
     console.error(err)
@@ -190,7 +236,15 @@ form.addEventListener("submit", (e) => {
 
 input.addEventListener("input", () => {
   if (input.hasAttribute("aria-invalid")) clearFieldError()
+  updateCaption()
 })
+
+// aria-disabled switches still toggle on click and Space: stop that while a tree is testing.
+for (const sw of [revealToggle, printToggle]) {
+  sw.addEventListener("click", (e) => {
+    if (running) e.preventDefault()
+  })
+}
 
 revealToggle.addEventListener("change", () => preview.setReveal(revealToggle.checked))
 
@@ -200,26 +254,31 @@ printToggle.addEventListener("change", () => {
 })
 
 regenBtn.addEventListener("click", () => {
-  if (result) void run(result.link)
+  if (result && !running) void run(result.link)
 })
 
+let exporting = false
 pngBtn.addEventListener("click", async () => {
-  if (!result) return
-  pngBtn.disabled = true
+  if (!result || running || exporting) return
+  exporting = true
+  pngBtn.setAttribute("aria-disabled", "true")
+  pngBtn.setAttribute("aria-busy", "true")
   try {
     save(await pngBlob(result.lay, paramsAt(result.strength)), fileName(result.link, "png"))
   } finally {
-    pngBtn.disabled = false
+    exporting = false
+    pngBtn.removeAttribute("aria-busy")
+    if (!running) pngBtn.removeAttribute("aria-disabled")
   }
 })
 
 svgBtn.addEventListener("click", () => {
-  if (result) save(svgBlob(result.lay, paramsAt(result.strength)), fileName(result.link, "svg"))
+  if (result && !running) save(svgBlob(result.lay, paramsAt(result.strength)), fileName(result.link, "svg"))
 })
 
 let copiedTimer = 0
 copyBtn.addEventListener("click", async () => {
-  if (!result) return
+  if (!result || running) return
   const label = copyBtn.querySelector(".copy-label")!
   clearTimeout(copiedTimer)
   try {

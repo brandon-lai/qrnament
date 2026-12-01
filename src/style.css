@@ -1,6 +1,7 @@
 /* Qrnament. Tokens first; nothing after :root uses a literal colour or font family. See DESIGN.md. */
 @import "@fontsource/jersey-15-charted/latin-400.css";
 @import "@fontsource-variable/jost/wght.css";
+@import "@fontsource-variable/jost/wght-italic.css";
 
 :root {
   color-scheme: light;
@@ -62,13 +63,14 @@
 
   --font-display: "Jersey 15 Charted", ui-monospace, monospace;
   --font-body: "Jost Variable", ui-sans-serif, system-ui, sans-serif;
-  --text-display: clamp(64px, 7.4vw, 88px);
-  --text-headline: 24px;
-  --text-lede: 20px;
-  --text-body: 17px;
-  --text-label: 15px;
-  --text-small: 14px;
-  --text-404: 160px;
+  /* In rem, so text follows the reader's default size (16px root: 64–88, 24, 20, 17, 15, 14, 160px). */
+  --text-display: clamp(4rem, 7.4vw, 5.5rem);
+  --text-headline: 1.5rem;
+  --text-lede: 1.25rem;
+  --text-body: 1.0625rem;
+  --text-label: 0.9375rem;
+  --text-small: 0.875rem;
+  --text-404: 10rem;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -82,6 +84,11 @@
   --page-pad: clamp(var(--space-4), 4vw, var(--space-6));
   --gutter: clamp(var(--space-6), 5vw, var(--space-8));
   --switch-width: 40px;
+  /* The row under the tree: the Reveal switch's 44px plus the gap above it. */
+  --bar-h: calc(44px + var(--space-3));
+  /* On one-column screens, what must show under the tree after it's generated: the gap, the
+     32px "Scan test passed" badge and a little air. */
+  --peek: calc(var(--space-5) + 32px + var(--space-5));
 
   --radius-control: 10px;
   --radius-frame: 22px;
@@ -145,6 +152,9 @@
   input {
     font: inherit;
     color: inherit;
+  }
+  [hidden] {
+    display: none !important;
   }
 }
 
@@ -213,6 +223,10 @@
     grid-area: preview;
     position: sticky;
     top: var(--page-pad);
+  }
+  /* Two columns: the tree stays in view beside the controls, as tall as the screen allows. */
+  .frame {
+    height: min(calc(100dvh - 2 * var(--page-pad) - var(--bar-h)), calc(100cqi / var(--ar)));
   }
 }
 
@@ -300,6 +314,13 @@
   }
 }
 
+/* Narrow screens: the caption (up to two lines) and the Reveal switch stack in the bar under the tree. */
+@media (max-width: 599px) {
+  :root {
+    --bar-h: calc(var(--space-3) + 2 * 1.45 * var(--text-small) + var(--space-1) + 44px);
+  }
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -329,8 +350,13 @@
 .btn[aria-disabled="true"] {
   cursor: not-allowed;
 }
-/* Disabled (only while a tree is being tested): its own fill, ink, edge and cursor. */
-.btn:disabled {
+.btn[aria-busy="true"] {
+  cursor: progress;
+}
+/* Unavailable while a tree is being tested: its own fill, ink, edge and cursor. aria-disabled
+   rather than disabled, so a button that was pressed keeps keyboard focus. */
+.btn:disabled,
+.btn-quiet[aria-disabled="true"] {
   background: var(--color-disabled-fill);
   color: var(--color-disabled-ink);
   border-color: var(--color-border);
@@ -363,7 +389,7 @@
   .btn-primary:not([aria-disabled="true"]):hover {
     background: var(--color-accent-hover);
   }
-  .btn-quiet:not(:disabled):hover {
+  .btn-quiet:not(:disabled):not([aria-disabled="true"]):hover {
     background: var(--color-surface-hover);
   }
 }
@@ -499,19 +525,36 @@
   box-shadow: 0 0 0 1px var(--color-accent);
 }
 
-/* The preview: the tree on its own paper, sized to fit the screen whatever the link's length. */
+/* The preview: the tree on its own paper, sized to fit the screen whatever the link's length,
+   with the caption and the Reveal switch in a row exactly as wide as the tree. */
 .preview {
-  margin: 0;
   container-type: inline-size;
   display: grid;
-  gap: var(--space-3);
   justify-items: center;
+}
+.preview-stack {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 100%;
+  /* When the page scrolls the new tree into view, the scan badge below it comes into view too. */
+  scroll-margin-block: var(--space-4) var(--peek);
+}
+.preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  /* Takes the tree's width, never sets it. */
+  width: 0;
+  min-width: 100%;
 }
 .frame {
   --ar: 0.7;
   position: relative;
   aspect-ratio: var(--ar);
-  height: min(calc(100dvh - 2 * var(--page-pad) - 40px), calc(100cqi / var(--ar)));
+  /* One column: the tree, its bar and the badge fit in one screen together. */
+  height: min(max(15rem, calc(100dvh - var(--space-4) - var(--bar-h) - var(--peek))), calc(100cqi / var(--ar)));
   max-width: 100%;
   overflow: hidden;
   border: 1px solid transparent;
@@ -529,10 +572,16 @@
   opacity: 0.45;
 }
 .caption {
+  flex: 1 1 15rem;
+  min-width: 0;
   color: var(--color-text-muted);
   font-size: var(--text-small);
-  text-align: center;
-  text-wrap: balance;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.caption-link {
+  color: var(--color-text);
+  font-weight: 500;
 }
 
 /* Reveal code: the code's outline draws itself over the tree, its corner baubles ringed. */
@@ -644,12 +693,16 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
-.switch input:disabled {
+.switch:has(input[aria-disabled="true"]),
+.switch:has(input[aria-disabled="true"]) input {
   cursor: not-allowed;
 }
-.switch:has(input:disabled) {
-  opacity: 0.5;
-  cursor: not-allowed;
+
+.switch input[aria-disabled="true"]:not(:checked) + .switch-track {
+  background: var(--color-border);
+}
+.switch input[aria-disabled="true"]:checked + .switch-track {
+  background: var(--color-switch-off);
 }
 /* Lined up under the switch's label: the track's width plus the gap. */
 .switch-hint {
